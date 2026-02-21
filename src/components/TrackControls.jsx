@@ -1,3 +1,5 @@
+import { SOUND_TYPES } from '../lib/soundTypes.js';
+
 const LOOP_MODES = [
   { value: 'once', label: '1x', title: 'Play once' },
   { value: 'song', label: 'All', title: 'Loop whole song' },
@@ -5,6 +7,8 @@ const LOOP_MODES = [
 ];
 
 export default function TrackControls({ track, onUpdate, onRemove }) {
+  const currentSoundType = track.soundType || 'synth';
+
   return (
     <div className="track-sidebar">
       <input
@@ -66,6 +70,27 @@ export default function TrackControls({ track, onUpdate, onRemove }) {
           </svg>
         </button>
       </div>
+
+      {/* Sound type selector — visible for recorded or ready tracks */}
+      {(track.status === 'recorded' || track.status === 'ready') && (
+        <div className="sound-type-selector">
+          <div className="sound-type-label">Sound</div>
+          <div className="sound-type-toggles" role="radiogroup" aria-label="Sound type">
+            {SOUND_TYPES.map((type) => (
+              <button
+                key={type.value}
+                className={`sound-type-btn${currentSoundType === type.value ? ' active' : ''}`}
+                onClick={() => onUpdate({ soundType: type.value })}
+                role="radio"
+                aria-checked={currentSoundType === type.value}
+                title={type.title}
+              >
+                {type.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Loop mode toggles */}
       {track.status === 'ready' && (

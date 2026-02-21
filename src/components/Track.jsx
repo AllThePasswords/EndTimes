@@ -4,9 +4,12 @@ import Recorder from './Recorder.jsx';
 import { detectPitches } from '../lib/pitchDetect.js';
 import { synthesizeFromPitches } from '../lib/synthesize.js';
 import { getAudioContext } from '../lib/audioContext.js';
+import { getSoundType } from '../lib/soundTypes.js';
 import { BPM } from '../lib/constants.js';
 
-async function tryElevenLabs(pitchData, durationSeconds) {
+async function tryElevenLabs(pitchData, durationSeconds, soundType) {
+  const preset = getSoundType(soundType);
+
   // Build a descriptive prompt from the pitch data
   const avgFreq = pitchData.reduce((sum, e) => sum + e.frequency, 0) / pitchData.length;
   const noteCount = pitchData.length;
@@ -16,7 +19,7 @@ async function tryElevenLabs(pitchData, durationSeconds) {
   else if (avgFreq > 600) character = 'bright high';
   else if (avgFreq > 450) character = 'airy';
 
-  const prompt = `Clean electronic synthesizer, ${character} tone, ${noteCount} notes, melodic, ambient music`;
+  const prompt = `${preset.promptModifier}, ${character} tone, ${noteCount} notes, melodic, ambient music`;
 
   const res = await fetch('/api/convert', {
     method: 'POST',
@@ -46,6 +49,8 @@ export default function Track({ track, dispatch, timelineWidth, pxPerBeat, audio
     update({ recording: blob, status: 'recorded' });
   }, [update]);
 
+  const currentSoundType = track.soundType || 'synth';
+
   const handleConvert = useCallback(async () => {
     if (!track.recording) return;
     update({ status: 'converting' });
@@ -61,27 +66,30 @@ export default function Track({ track, dispatch, timelineWidth, pxPerBeat, audio
       const lastEvent = pitchData[pitchData.length - 1];
       const totalDuration = lastEvent.time + lastEvent.duration;
 
+      const sType = track.soundType || 'synth';
+
       // Try ElevenLabs first, fall back to local synthesis
       let synthBuffer = null;
       try {
-        synthBuffer = await tryElevenLabs(pitchData, totalDuration);
+        synthBuffer = await tryElevenLabs(pitchData, totalDuration, sType);
       } catch {
         // ElevenLabs unavailable, use local synthesis
       }
 
       if (!synthBuffer) {
-        synthBuffer = await synthesizeFromPitches(pitchData);
+        const preset = getSoundType(sType);
+        synthBuffer = await synthesizeFromPitches(pitchData, { waveform: preset.waveform });
       }
 
       if (synthBuffer) {
         audioBuffersRef.current.set(track.id, synthBuffer);
       }
-      update({ pitchData, status: 'ready' });
+      update({ pitchData, status: 'ready', convertedSoundType: sType });
     } catch (err) {
       console.error('Conversion failed:', err);
       update({ status: 'recorded' });
     }
-  }, [track.recording, track.id, update, audioBuffersRef]);
+  }, [track.recording, track.id, track.soundType, update, audioBuffersRef]);
 
   const handleRemove = useCallback(() => {
     audioBuffersRef.current.delete(track.id);
@@ -90,8 +98,10 @@ export default function Track({ track, dispatch, timelineWidth, pxPerBeat, audio
 
   const handleRerecord = useCallback(() => {
     audioBuffersRef.current.delete(track.id);
-    update({ recording: null, pitchData: null, status: 'empty', loopMode: 'once' });
+    update({ recording: null, pitchData: null, status: 'empty', loopMode: 'once', convertedSoundType: null });
   }, [track.id, update, audioBuffersRef]);
+
+  const needsReconvert = track.status === 'ready' && currentSoundType !== track.convertedSoundType;
 
   return (
     <div className="track-row">
@@ -124,7 +134,7 @@ export default function Track({ track, dispatch, timelineWidth, pxPerBeat, audio
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M2 8h4l2-5 2 10 2-5h4" />
               </svg>
-              Convert to synth
+              Convert to {getSoundType(currentSoundType).label.toLowerCase()}
             </button>
           </div>
         </div>
@@ -165,6 +175,14 @@ export default function Track({ track, dispatch, timelineWidth, pxPerBeat, audio
               );
             })}
           </div>
+          {needsReconvert && (
+            <button
+              className="btn btn-primary btn-sm track-reconvert-btn"
+              onClick={handleConvert}
+            >
+              Re-convert as {getSoundType(currentSoundType).label.toLowerCase()}
+            </button>
+          )}
           <button
             className="track-rerecord-btn"
             onClick={handleRerecord}

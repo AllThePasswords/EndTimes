@@ -124,7 +124,8 @@ function songReducer(state, action) {
           status: 'empty',
           startBeat: 0,
           loopMode: 'once', // 'once' | 'song' | 'choruses'
-          synthPrompt: null,
+          soundType: 'synth', // 'synth' | 'beat' | 'bass' | 'keys' | 'pad'
+          convertedSoundType: null, // tracks what was last converted
         }],
       };
       break;

@@ -608,6 +608,62 @@
   color: var(--accent);
 }
 
+/* ---- Sound Type Selector ---- */
+.sound-type-selector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sound-type-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sound-type-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.sound-type-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 3px var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+  white-space: nowrap;
+}
+.sound-type-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.sound-type-btn.active {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Re-convert button */
+.track-reconvert-btn {
+  position: absolute;
+  bottom: var(--space-2);
+  right: var(--space-2);
+  z-index: 3;
+  white-space: nowrap;
+}
+
 /* ---- Loop Mode Toggles ---- */
 .loop-toggles {
   display: flex;
