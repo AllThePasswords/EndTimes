@@ -3,7 +3,39 @@ import TrackControls from './TrackControls.jsx';
 import Recorder from './Recorder.jsx';
 import { detectPitches } from '../lib/pitchDetect.js';
 import { synthesizeFromPitches } from '../lib/synthesize.js';
+import { getAudioContext } from '../lib/audioContext.js';
 import { BPM } from '../lib/constants.js';
+
+async function tryElevenLabs(pitchData, durationSeconds) {
+  // Build a descriptive prompt from the pitch data
+  const avgFreq = pitchData.reduce((sum, e) => sum + e.frequency, 0) / pitchData.length;
+  const noteCount = pitchData.length;
+  let character = 'mid-range';
+  if (avgFreq < 200) character = 'deep bass';
+  else if (avgFreq < 350) character = 'warm low';
+  else if (avgFreq > 600) character = 'bright high';
+  else if (avgFreq > 450) character = 'airy';
+
+  const prompt = `Clean electronic synthesizer, ${character} tone, ${noteCount} notes, melodic, ambient music`;
+
+  const res = await fetch('/api/convert', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt,
+      durationSeconds: Math.min(Math.ceil(durationSeconds), 22),
+      loop: false,
+    }),
+  });
+
+  if (!res.ok) return null;
+
+  const arrayBuf = await res.arrayBuffer();
+  const audioCtx = getAudioContext();
+  if (!audioCtx) return null;
+
+  return await audioCtx.decodeAudioData(arrayBuf);
+}
 
 export default function Track({ track, dispatch, timelineWidth, pxPerBeat, audioBuffersRef, config }) {
   const update = useCallback((updates) => {
@@ -25,7 +57,22 @@ export default function Track({ track, dispatch, timelineWidth, pxPerBeat, audio
         return;
       }
 
-      const synthBuffer = await synthesizeFromPitches(pitchData);
+      // Calculate total duration of the recording
+      const lastEvent = pitchData[pitchData.length - 1];
+      const totalDuration = lastEvent.time + lastEvent.duration;
+
+      // Try ElevenLabs first, fall back to local synthesis
+      let synthBuffer = null;
+      try {
+        synthBuffer = await tryElevenLabs(pitchData, totalDuration);
+      } catch {
+        // ElevenLabs unavailable, use local synthesis
+      }
+
+      if (!synthBuffer) {
+        synthBuffer = await synthesizeFromPitches(pitchData);
+      }
+
       if (synthBuffer) {
         audioBuffersRef.current.set(track.id, synthBuffer);
       }
@@ -43,7 +90,7 @@ export default function Track({ track, dispatch, timelineWidth, pxPerBeat, audio
 
   const handleRerecord = useCallback(() => {
     audioBuffersRef.current.delete(track.id);
-    update({ recording: null, pitchData: null, status: 'empty' });
+    update({ recording: null, pitchData: null, status: 'empty', loopMode: 'once' });
   }, [track.id, update, audioBuffersRef]);
 
   return (

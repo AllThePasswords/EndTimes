@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { computeSections, BPM } from '../lib/constants.js';
 
 export default function SongSetup({ dispatch }) {
+  const [name, setName] = useState('');
   const [lengthMinutes, setLengthMinutes] = useState(3);
   const [chorusCount, setChorusCount] = useState(2);
 
@@ -10,14 +11,35 @@ export default function SongSetup({ dispatch }) {
   const handleStart = () => {
     dispatch({
       type: 'SET_CONFIG',
-      payload: { lengthMinutes, chorusCount, bpm: BPM },
+      payload: { name: name.trim() || 'Untitled', lengthMinutes, chorusCount, bpm: BPM },
     });
   };
 
   return (
     <main className="setup" id="main">
       <div className="setup-card">
-        <h1 className="setup-title">EndTimes</h1>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-6)' }}>
+          <h1 className="setup-title" style={{ marginBottom: 0 }}>New Song</h1>
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={() => dispatch({ type: 'GO_HOME' })}
+          >
+            Back
+          </button>
+        </div>
+
+        <div className="input-group">
+          <label className="input-label" htmlFor="song-name">Song name</label>
+          <input
+            id="song-name"
+            className="input"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Untitled"
+            autoComplete="off"
+          />
+        </div>
 
         <div className="setup-field">
           <label className="setup-label" htmlFor="song-length">

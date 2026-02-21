@@ -1,3 +1,9 @@
+const LOOP_MODES = [
+  { value: 'once', label: '1x', title: 'Play once' },
+  { value: 'song', label: 'All', title: 'Loop whole song' },
+  { value: 'choruses', label: 'Ch', title: 'Loop choruses' },
+];
+
 export default function TrackControls({ track, onUpdate, onRemove }) {
   return (
     <div className="track-sidebar">
@@ -60,6 +66,25 @@ export default function TrackControls({ track, onUpdate, onRemove }) {
           </svg>
         </button>
       </div>
+
+      {/* Loop mode toggles */}
+      {track.status === 'ready' && (
+        <div className="loop-toggles" role="radiogroup" aria-label="Loop mode">
+          {LOOP_MODES.map((mode) => (
+            <button
+              key={mode.value}
+              className={`loop-btn${track.loopMode === mode.value ? ' active' : ''}`}
+              onClick={() => onUpdate({ loopMode: mode.value })}
+              role="radio"
+              aria-checked={track.loopMode === mode.value}
+              title={mode.title}
+            >
+              {mode.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       <input
         type="range"
         className="track-volume"

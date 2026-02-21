@@ -1,6 +1,6 @@
 import { useRef, useCallback, useEffect } from 'react';
 import { resumeAudioContext } from '../lib/audioContext.js';
-import { beatsToSeconds, totalBeatsFromConfig, BPM } from '../lib/constants.js';
+import { beatsToSeconds, totalBeatsFromConfig, computeSections, BPM } from '../lib/constants.js';
 
 export function usePlayback(state, dispatch, audioBuffersRef) {
   const sourcesRef = useRef([]);
@@ -26,7 +26,10 @@ export function usePlayback(state, dispatch, audioBuffersRef) {
     stopAll();
 
     const totalBeats = totalBeatsFromConfig(state.config);
+    const totalSeconds = beatsToSeconds(totalBeats);
     const hasSolo = state.tracks.some(t => t.solo);
+    const sections = computeSections(state.config.lengthMinutes, state.config.chorusCount);
+    const chorusSections = sections.filter(s => s.type === 'chorus');
 
     for (const track of state.tracks) {
       if (track.status !== 'ready') continue;
@@ -36,18 +39,61 @@ export function usePlayback(state, dispatch, audioBuffersRef) {
       const buffer = audioBuffersRef.current.get(track.id);
       if (!buffer) continue;
 
-      const source = ctx.createBufferSource();
-      const gain = ctx.createGain();
+      const loopMode = track.loopMode || 'once';
 
-      source.buffer = buffer;
-      gain.gain.value = track.volume;
+      if (loopMode === 'once') {
+        // Play once at startBeat
+        const source = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        source.buffer = buffer;
+        gain.gain.value = track.volume;
+        source.connect(gain);
+        gain.connect(ctx.destination);
+        const offsetSeconds = beatsToSeconds(track.startBeat);
+        source.start(ctx.currentTime + offsetSeconds);
+        sourcesRef.current.push(source);
 
-      source.connect(gain);
-      gain.connect(ctx.destination);
+      } else if (loopMode === 'song') {
+        // Repeat the buffer across the entire song duration
+        const bufferDuration = buffer.duration;
+        if (bufferDuration <= 0) continue;
+        let time = 0;
+        while (time < totalSeconds) {
+          const source = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          source.buffer = buffer;
+          gain.gain.value = track.volume;
+          source.connect(gain);
+          gain.connect(ctx.destination);
+          // If this repetition extends past the end, let it play (will be stopped by stopAll)
+          source.start(ctx.currentTime + time);
+          sourcesRef.current.push(source);
+          time += bufferDuration;
+        }
 
-      const offsetSeconds = beatsToSeconds(track.startBeat);
-      source.start(ctx.currentTime + offsetSeconds);
-      sourcesRef.current.push(source);
+      } else if (loopMode === 'choruses') {
+        // Play the buffer during each chorus section, looping if needed
+        for (const chorus of chorusSections) {
+          const chorusStartSec = beatsToSeconds(chorus.startBeat);
+          const chorusEndSec = beatsToSeconds(chorus.endBeat);
+          const chorusDuration = chorusEndSec - chorusStartSec;
+          const bufferDuration = buffer.duration;
+          if (bufferDuration <= 0) continue;
+
+          let offset = 0;
+          while (offset < chorusDuration) {
+            const source = ctx.createBufferSource();
+            const gain = ctx.createGain();
+            source.buffer = buffer;
+            gain.gain.value = track.volume;
+            source.connect(gain);
+            gain.connect(ctx.destination);
+            source.start(ctx.currentTime + chorusStartSec + offset);
+            sourcesRef.current.push(source);
+            offset += bufferDuration;
+          }
+        }
+      }
     }
 
     startTimeRef.current = ctx.currentTime;
