@@ -1,0 +1,137 @@
+import { useCallback } from 'react';
+import TrackControls from './TrackControls.jsx';
+import Recorder from './Recorder.jsx';
+import { detectPitches } from '../lib/pitchDetect.js';
+import { synthesizeFromPitches } from '../lib/synthesize.js';
+import { BPM } from '../lib/constants.js';
+
+export default function Track({ track, dispatch, timelineWidth, pxPerBeat, audioBuffersRef, config }) {
+  const update = useCallback((updates) => {
+    dispatch({ type: 'UPDATE_TRACK', payload: { id: track.id, updates } });
+  }, [dispatch, track.id]);
+
+  const handleRecorded = useCallback((blob) => {
+    update({ recording: blob, status: 'recorded' });
+  }, [update]);
+
+  const handleConvert = useCallback(async () => {
+    if (!track.recording) return;
+    update({ status: 'converting' });
+
+    try {
+      const pitchData = await detectPitches(track.recording);
+      if (pitchData.length === 0) {
+        update({ status: 'recorded' });
+        return;
+      }
+
+      const synthBuffer = await synthesizeFromPitches(pitchData);
+      if (synthBuffer) {
+        audioBuffersRef.current.set(track.id, synthBuffer);
+      }
+      update({ pitchData, status: 'ready' });
+    } catch (err) {
+      console.error('Conversion failed:', err);
+      update({ status: 'recorded' });
+    }
+  }, [track.recording, track.id, update, audioBuffersRef]);
+
+  const handleRemove = useCallback(() => {
+    audioBuffersRef.current.delete(track.id);
+    dispatch({ type: 'REMOVE_TRACK', payload: track.id });
+  }, [dispatch, track.id, audioBuffersRef]);
+
+  const handleRerecord = useCallback(() => {
+    audioBuffersRef.current.delete(track.id);
+    update({ recording: null, pitchData: null, status: 'empty' });
+  }, [track.id, update, audioBuffersRef]);
+
+  return (
+    <div className="track-row">
+      <TrackControls
+        track={track}
+        onUpdate={update}
+        onRemove={handleRemove}
+      />
+
+      {track.status === 'empty' && (
+        <div className="track-empty">
+          <Recorder
+            onRecorded={handleRecorded}
+            maxDuration={config.lengthMinutes * 60}
+          />
+        </div>
+      )}
+
+      {track.status === 'recorded' && (
+        <div className="track-recorded">
+          <Recorder
+            onRecorded={handleRecorded}
+            maxDuration={config.lengthMinutes * 60}
+          />
+          <div className="track-recorded-actions">
+            <button
+              className="btn btn-primary"
+              onClick={handleConvert}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M2 8h4l2-5 2 10 2-5h4" />
+              </svg>
+              Convert to synth
+            </button>
+          </div>
+        </div>
+      )}
+
+      {track.status === 'converting' && (
+        <div className="track-converting">
+          <div className="converting-animation">
+            <div className="processing-cursor" />
+            <span className="processing-text">
+              Converting your sound<span className="dot">.</span><span className="dot">.</span><span className="dot">.</span>
+            </span>
+          </div>
+          <div className="processing-line" />
+        </div>
+      )}
+
+      {track.status === 'ready' && (
+        <div className="track-ready">
+          <div
+            className="track-lane"
+            style={{ width: timelineWidth, '--px-per-beat': `${pxPerBeat}px` }}
+          >
+            {track.pitchData && track.pitchData.map((event, i) => {
+              const left = event.time * (BPM / 60) * pxPerBeat;
+              const width = Math.max(event.duration * (BPM / 60) * pxPerBeat, 4);
+              const minFreq = 100;
+              const maxFreq = 800;
+              const normalizedFreq = Math.min(1, Math.max(0, (event.frequency - minFreq) / (maxFreq - minFreq)));
+              const top = (1 - normalizedFreq) * 60 + 10;
+              return (
+                <div
+                  key={i}
+                  className="sound-block"
+                  style={{ left, width, top }}
+                  aria-hidden="true"
+                />
+              );
+            })}
+          </div>
+          <button
+            className="track-rerecord-btn"
+            onClick={handleRerecord}
+            title="Re-record this track"
+            aria-label="Re-record"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <rect x="4" y="1" width="6" height="9" rx="3" />
+              <path d="M2 8a5 5 0 0010 0" />
+              <line x1="7" y1="13" x2="7" y2="11" />
+            </svg>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,645 @@
+/* ========================================
+   EndTimes — App Styles
+   ======================================== */
+
+/* Layout */
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Song Setup ---- */
+.setup {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}
+
+.setup-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  box-shadow: var(--shadow-md);
+}
+
+.setup-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  margin-bottom: var(--space-6);
+}
+
+.setup-field {
+  margin-bottom: var(--space-6);
+}
+
+.setup-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: var(--space-2);
+}
+
+.setup-sublabel {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-bottom: var(--space-3);
+}
+
+/* Slider */
+.setup-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: var(--radius-full);
+  outline: none;
+  cursor: pointer;
+}
+.setup-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.setup-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.setup-slider-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: var(--space-2);
+}
+
+/* Chorus buttons */
+.chorus-buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.chorus-btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chorus-btn:hover {
+  border-color: var(--border-strong);
+}
+.chorus-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* Structure preview */
+.structure-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.structure-tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.structure-tag.chorus {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* Start button */
+.setup-start {
+  width: 100%;
+  justify-content: center;
+  min-height: 44px;
+  font-size: var(--text-base);
+}
+
+/* ---- Studio ---- */
+.studio {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Studio header */
+.studio-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.studio-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  flex: 1;
+}
+
+/* Playback controls */
+.playback-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.playback-btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.playback-btn:hover {
+  border-color: var(--border-strong);
+}
+.playback-btn.playing {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.playback-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.playback-time {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  min-width: 80px;
+  text-align: center;
+}
+
+/* ---- Timeline Area ---- */
+.timeline-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.timeline-container {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+
+.timeline {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+}
+
+/* Section markers */
+.section-markers {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  margin-left: 200px;
+}
+
+.section-marker {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-muted);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+.section-marker.chorus {
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+/* Playhead */
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  z-index: 10;
+  pointer-events: none;
+}
+.playhead-cap {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+}
+
+/* Track rows */
+.track-list {
+  position: relative;
+}
+
+.track-row {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  min-height: 120px;
+}
+
+/* Track sidebar (controls) */
+.track-sidebar {
+  width: 200px;
+  flex-shrink: 0;
+  padding: var(--space-3);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.track-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  background: none;
+  border: none;
+  padding: 0;
+  width: 100%;
+  font-family: var(--font-body);
+}
+.track-name:focus {
+  outline: none;
+  color: var(--accent);
+}
+
+.track-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.track-ctrl-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.track-ctrl-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.track-ctrl-btn.active {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.track-ctrl-btn.destructive:hover {
+  background: var(--destructive-subtle);
+  color: var(--destructive);
+  border-color: color-mix(in srgb, var(--destructive) 30%, transparent);
+}
+
+.track-volume {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: var(--radius-full);
+  outline: none;
+  cursor: pointer;
+}
+.track-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--surface);
+}
+.track-volume::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--surface);
+}
+
+/* Track lane (the horizontal area for sound) */
+.track-lane {
+  flex: 1;
+  position: relative;
+  background:
+    repeating-linear-gradient(
+      to right,
+      var(--border) 0px,
+      var(--border) 1px,
+      transparent 1px,
+      transparent var(--px-per-beat, 40px)
+    );
+}
+
+/* Sound blocks (pitch visualization) */
+.sound-block {
+  position: absolute;
+  height: 6px;
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  opacity: 0.8;
+}
+
+/* Track empty state */
+.track-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+/* ---- Recorder ---- */
+.recorder-idle,
+.recorder-active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.recorder-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.recording-label {
+  color: var(--destructive);
+  animation: breathe 1.5s ease-in-out infinite;
+}
+
+.recorder-preview {
+  height: 32px;
+  max-width: 200px;
+  margin-top: var(--space-1);
+}
+
+.recorder-error {
+  color: var(--destructive);
+  font-size: var(--text-xs);
+}
+
+/* Large record button */
+.record-btn-large {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.record-btn-large:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: scale(1.05);
+  box-shadow: var(--shadow-md);
+}
+.record-btn-large:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Recording state — pulsing red */
+.record-btn-large.recording {
+  color: var(--destructive);
+  border-color: var(--destructive);
+  background: var(--destructive-subtle);
+  animation: record-pulse 1.5s ease-in-out infinite;
+}
+.record-btn-large.recording svg {
+  animation: mic-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes record-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--destructive) 30%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--destructive) 0%, transparent);
+  }
+}
+
+/* Ripple rings */
+.record-ripple {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--destructive);
+  opacity: 0;
+  pointer-events: none;
+  animation: mic-ripple-wave 1.6s ease-out infinite;
+}
+.record-ripple:nth-child(2) {
+  animation-delay: 0.5s;
+}
+.record-ripple:nth-child(3) {
+  animation-delay: 1s;
+}
+
+@keyframes mic-ripple-wave {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.5);
+  }
+}
+
+@keyframes mic-bounce {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* Track recorded state */
+.track-recorded {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-4);
+}
+
+.track-recorded-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Track converting state */
+.track-converting {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+.converting-animation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Track ready state */
+.track-ready {
+  flex: 1;
+  display: flex;
+  position: relative;
+}
+.track-rerecord-btn {
+  position: absolute;
+  right: var(--space-2);
+  top: var(--space-2);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  z-index: 3;
+  opacity: 0;
+}
+.track-ready:hover .track-rerecord-btn {
+  opacity: 1;
+}
+.track-rerecord-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---- Add Track (fixed at bottom) ---- */
+.add-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.add-track-btn {
+  gap: var(--space-2);
+}
+
+/* ---- Mobile ---- */
+@media (max-width: 640px) {
+  .section-markers {
+    margin-left: 120px;
+  }
+  .track-sidebar {
+    width: 120px;
+    padding: var(--space-2);
+  }
+  .setup-card {
+    padding: var(--space-6);
+  }
+  .studio-header {
+    padding: var(--space-2) var(--space-3);
+    flex-wrap: wrap;
+  }
+  .studio-title {
+    font-size: var(--text-base);
+  }
+}
