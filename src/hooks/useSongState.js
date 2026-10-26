@@ -28,7 +28,7 @@ function saveSongs(songs) {
 }
 
 const initialState = {
-  view: 'home',       // 'home' | 'setup' | 'studio'
+  view: 'home',       // 'home' | 'setup' | 'studio' | 'sheet'
   songs: loadSongs(),
   currentSongId: null,
   config: null,
@@ -58,6 +58,17 @@ function songReducer(state, action) {
         currentSongId: null,
         config: null,
         tracks: [],
+      };
+      break;
+
+    case 'OPEN_SHEET_MUSIC':
+      newState = {
+        ...state,
+        view: 'sheet',
+        currentSongId: null,
+        config: null,
+        tracks: [],
+        playback: { isPlaying: false, currentBeat: 0 },
       };
       break;
 

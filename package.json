@@ -11,6 +11,9 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.97.0",
+    "@tonejs/midi": "^2.0.28",
+    "abcjs": "^6.6.4",
+    "fflate": "^0.8.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

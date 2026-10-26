@@ -30,16 +30,29 @@ export default function HomePage({ songs, dispatch, signOut }) {
         </div>
         <p className="home-subtitle">Your songs</p>
 
-        <button
-          className="btn btn-primary home-new-btn"
-          onClick={() => dispatch({ type: 'NEW_SONG' })}
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="8" y1="3" x2="8" y2="13" />
-            <line x1="3" y1="8" x2="13" y2="8" />
-          </svg>
-          New Song
-        </button>
+        <div className="home-actions">
+          <button
+            className="btn btn-primary home-new-btn"
+            onClick={() => dispatch({ type: 'NEW_SONG' })}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="8" y1="3" x2="8" y2="13" />
+              <line x1="3" y1="8" x2="13" y2="8" />
+            </svg>
+            New Song
+          </button>
+          <button
+            className="btn btn-secondary home-new-btn"
+            onClick={() => dispatch({ type: 'OPEN_SHEET_MUSIC' })}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M6 12V3l8-1.5v9" />
+              <circle cx="4" cy="12" r="2" />
+              <circle cx="12" cy="10.5" r="2" />
+            </svg>
+            Sheet Music
+          </button>
+        </div>
 
         {songs.length === 0 ? (
           <div className="home-empty">
